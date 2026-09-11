@@ -72,6 +72,15 @@ export function applyTheme(theme: ThemePayload): void {
     `0 2px 4px rgb(0 0 0 / ${0.55 * shadow}), 0 24px 64px rgb(0 0 0 / ${0.5 * shadow})`,
   );
 
+  // Scaled off the same dial: an owner who turns depth off gets no frame
+  // either, rather than a shadowless panel still ringed in black.
+  root.style.setProperty(
+    '--life-edge',
+    `0 0 0 1px rgb(0 0 0 / ${0.75 * shadow}), 0 0 0 8px rgb(0 0 0 / ${0.5 * shadow}), ` +
+      `0 0 0 9px rgb(255 255 255 / ${0.22 * shadow}), ` +
+      `0 0 24px 10px rgb(0 0 0 / ${0.4 * shadow}), 0 0 80px 28px rgb(0 0 0 / ${0.45 * shadow})`,
+  );
+
   root.style.setProperty('--life-motion', String(clamp(style.motionScale ?? 1, 0, 2)));
 }
 

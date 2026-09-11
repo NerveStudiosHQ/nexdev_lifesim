@@ -23,7 +23,14 @@ interface PanelHeaderProps {
 export function PanelHeader({ label, count, action }: PanelHeaderProps) {
   return (
     <>
-      <header className="flex items-center gap-2.5 px-5 pt-4 pb-3">
+      {/*
+        The header sits on its own band. A panel body is a 16 -> 11 gradient and
+        the header text was floating straight on it, so the label read as the
+        first row of the list rather than as its heading. The wash is struck off
+        the foreground for the same reason life-row-marked is: nothing in the
+        5 -> 21 surface ramp is far enough from the panel to be seen against it.
+      */}
+      <header className="life-panel-head flex items-center gap-2.5 px-5 pt-2.5 pb-2">
         <h2 className="life-label">{label}</h2>
 
         {typeof count === 'number' && count > 0 ? (

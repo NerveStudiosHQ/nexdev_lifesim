@@ -62,6 +62,27 @@
   --life-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.35);
   --life-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.55), 0 24px 64px rgb(0 0 0 / 0.5);
 
+  /*
+   * The frame painted behind the shell, read from the border outwards:
+   *
+   *   1px  seats the shell's own border in black so it never sits directly
+   *        against a lit sky
+   *   8px  a dark band, the frame itself
+   *   1px  a light rim closing the band off - this is the line that actually
+   *        reads, and the band beneath it is what gives it something to read
+   *        against
+   *   then two soft falloffs into the world
+   *
+   * Spread-only rings rather than offsets or a wrapper with its own border:
+   * spread grows the corner radius with it, so every ring stays concentric with
+   * the shell at any --life-radius-lg the theme sets. Order matters. Each ring
+   * paints under the one before it, so the light rim shows only in the 8-9px
+   * band the dark ring does not already cover.
+   */
+  --life-edge: 0 0 0 1px rgb(0 0 0 / 0.75), 0 0 0 8px rgb(0 0 0 / 0.5),
+    0 0 0 9px rgb(255 255 255 / 0.22), 0 0 24px 10px rgb(0 0 0 / 0.4),
+    0 0 80px 28px rgb(0 0 0 / 0.45);
+
   /* A single-pixel top highlight is what stops flat panels reading as stickers. */
   --life-hairline: inset 0 1px 0 rgb(255 255 255 / 0.05);
 
@@ -71,6 +92,31 @@
 
 * {
   box-sizing: border-box;
+}
+
+/*
+ * Margins on the text elements. Nothing else does this: presetUno's preflight
+ * only declares custom properties, and @unocss/reset is not imported, so every
+ * <p> and heading was carrying the user agent's 1em.
+ *
+ * It was not a cosmetic problem. A two line schedule row measured 107px against
+ * 64px of actual content, the gap between a title and the line under it was
+ * 15px of collapsed margin rather than the 0 the markup asks for, and the
+ * status dot beside it aligned to nothing because the column it centres against
+ * was inflated by margin the markup never declared. Vertical rhythm belongs to
+ * the utilities, not to the user agent.
+ */
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 html,
