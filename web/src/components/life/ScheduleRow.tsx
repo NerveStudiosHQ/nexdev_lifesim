@@ -46,7 +46,7 @@ export function ScheduleRow({
   return (
     <div
       className={`life-row relative ${settled ? 'opacity-60' : ''} ${
-        upcoming ? 'bg-life-surface-alt/60' : ''
+        upcoming ? 'life-row-marked' : ''
       }`}
     >
       {/* Accent rail: only the next commitment gets one, so the eye lands on it. */}
@@ -63,8 +63,14 @@ export function ScheduleRow({
         </p>
       </div>
 
+      {/*
+        Pinned to the title's line box rather than centred on the row. The row
+        is two lines tall, so centring parked the dot in the gap between them,
+        aligned to nothing. mt-2 is half of text-base's 24px line minus the
+        dot's own 8px.
+      */}
       <span
-        className={`w-2 h-2 shrink-0 rounded-full ${STATUS_DOT[occurrence.status]}`}
+        className={`w-2 h-2 shrink-0 self-start mt-2 rounded-full ${STATUS_DOT[occurrence.status]}`}
       />
 
       <div className="flex-1 min-w-0">

@@ -46,7 +46,10 @@ function Selector.pick(ctx)
     for i = 1, #ids do
         local template = Templates.get(ids[i])
 
-        local ok = true
+        -- Starter content is taken from the Available page, never pushed. If
+        -- the engine offered it too, the same job would arrive unasked for and
+        -- burn the character's open event slots.
+        local ok = not template.starter
 
         if template.conditions then
             local success, passed = pcall(template.conditions, ctx)

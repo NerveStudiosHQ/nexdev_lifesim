@@ -15,6 +15,7 @@ LifeSim.NuiOut = {
     FEED_PREPEND     = 'lifesim:feed:prepend',
     FEED_PAGE        = 'lifesim:feed:page',
     RELATIONS_UPDATE = 'lifesim:relationships:update',
+    OFFERS_UPDATE    = 'lifesim:offers:update',
     NOTIFY           = 'lifesim:notification',
     ERROR            = 'lifesim:error',
 }
@@ -28,5 +29,6 @@ LifeSim.NuiIn = {
     FEED_LOAD_MORE  = 'lifesim:feed:loadMore',
     NOTIFY_READ     = 'lifesim:notification:read',
     NOTIFY_READ_ALL = 'lifesim:notification:readAll',
+    OFFER_TAKE      = 'lifesim:offer:take',
     SET_WAYPOINT    = 'lifesim:setWaypoint',
 }

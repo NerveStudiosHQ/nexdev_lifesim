@@ -166,6 +166,29 @@ falls back to it.
 Declining is a decision. Letting it expire unread is neglect. They are recorded
 differently and the people involved react differently.
 
+## Starter work
+
+The loop above is reactive: it waits for pressure. Pressure accrues at a few
+points an hour, so a character who just spawned has every drive near zero, no
+relationships, and - unless someone wrote content for their job - nothing that
+will ever match. That is a correct engine and an empty first ten minutes.
+
+The **Available** page is the other direction. `data/events/starter.lua` holds a
+standing pool the player pulls from whenever they want something to do:
+
+- no job gate, no drive threshold, no relationship requirement
+- never offered by the engine; `Selector.pick` skips any template marked
+  `starter = true`, so it cannot arrive unasked for or burn an event slot
+- one at a time per category, and still bounded by `MaxActiveEvents`
+
+Taking one is not a shortcut around the funnel. `Offers.take` creates a real
+event instance and resolves its first choice, so the objective, the arrival
+check, the payout cap and the feed entry are the same code paths a generated
+event goes through. The only difference is who started it.
+
+Write one exactly like any other template, add `starter = true`, and put the
+accepting choice first - that is the one the board's button resolves.
+
 ## Owner commands
 
 | Command | Purpose |

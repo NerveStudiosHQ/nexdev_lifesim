@@ -93,6 +93,32 @@ export interface LifeEvent {
   choices: EventChoice[];
 }
 
+/**
+ * A standing offer on the Available board. Not an event yet: it becomes one the
+ * moment it is taken, which is why it is keyed by template id rather than a row
+ * id, and why `reward` is advertised rather than promised - the funnel applies
+ * diminishing returns and the hourly cap at completion.
+ */
+export interface Offer {
+  /** Template id. The only thing the client sends back to take it. */
+  id: string;
+  category: string;
+  title: string;
+  body: string;
+  /** Label of the choice "Take it" resolves. */
+  label: string;
+  hint: string | null;
+  location: string | null;
+  anchorId: string | null;
+  /** Headline payout, 0 when the offer pays nothing. */
+  reward: number;
+  /** Seconds allowed to reach the anchor, null when untimed. */
+  withinSeconds: number | null;
+  available: boolean;
+  /** Why it cannot be taken, when `available` is false. */
+  reason: string | null;
+}
+
 export interface FeedEntry {
   id: number;
   kind: string;
@@ -133,6 +159,7 @@ export interface LifeState {
   feed: FeedEntry[];
   notifications: NotificationEntry[];
   relationships: RelationshipEntry[];
+  offers: Offer[];
 }
 
 export interface ThemePayload {

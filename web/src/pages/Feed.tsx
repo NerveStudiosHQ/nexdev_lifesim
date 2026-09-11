@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { useLifeStore } from '../stores/useLifeStore';
 import { Panel, PanelHeader, EmptyState } from '../components/ui/Panel';
+import { PageHeader } from '../components/ui/PageHeader';
 import { StaggerItem } from '../components/ui/Stagger';
 import { FeedRow } from '../components/life/FeedRow';
 import { dayLabel } from '../lib/format';
@@ -61,13 +62,11 @@ export function Feed() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="life-heading">Life Feed</h1>
-        <p className="life-meta mt-1">
-          Everything your character has actually done.
-        </p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Life Feed"
+        subtitle="Everything your character has actually done."
+      />
 
       {groups.size === 0 ? (
         <Panel>
@@ -83,7 +82,7 @@ export function Feed() {
             <Panel key={key}>
               <PanelHeader label={key} count={entries.length} />
 
-              <div className="py-2">
+              <div className="life-list py-2">
                 {entries.map((entry, index) => (
                   <StaggerItem key={entry.id} index={index}>
                     <FeedRow

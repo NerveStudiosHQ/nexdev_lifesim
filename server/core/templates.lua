@@ -24,6 +24,7 @@ local Clock = LifeSim.Clock
 ---@class LifeSimTemplate
 ---@field id string
 ---@field category string
+---@field starter? boolean player initiated: never engine offered, always listed
 ---@field drive? string the pressure this event relieves
 ---@field title string
 ---@field body string|fun(ctx: table, actors: table): string
@@ -93,6 +94,28 @@ end
 ---@return string[]
 function Templates.ids()
     return order
+end
+
+--- Templates a player can start themselves, in registration order.
+---
+--- These are deliberately outside the engine's reach. The engine offers work
+--- when pressure builds; this pool exists so a character with no pressure, no
+--- relationships and a job nobody has written content for still has something
+--- to do. Selector.pick skips them, so taking one never competes with, or
+--- suppresses, generated content.
+---@return string[]
+function Templates.starterIds()
+    local ids = {}
+
+    for i = 1, #order do
+        local template = registry[order[i]]
+
+        if template.starter then
+            ids[#ids + 1] = template.id
+        end
+    end
+
+    return ids
 end
 
 ---@return integer

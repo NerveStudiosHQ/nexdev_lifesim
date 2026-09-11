@@ -44,6 +44,7 @@ local function buildState(characterId, profile)
         feed = LifeSim.Feed.recent(characterId),
         notifications = LifeSim.Notifications.list(characterId),
         relationships = LifeSim.Relationships.list(characterId),
+        offers = LifeSim.Offers.list(characterId),
     }
 end
 
@@ -73,6 +74,25 @@ end)
 --- The interface closed. Stops every push until it opens again.
 RegisterNetEvent('lifesim:server:uiClosed', function()
     LifeSim.Push.setOpen(source, false)
+end)
+
+--- Takes one standing offer off the Available board. The payload carries a
+--- template id and nothing else; Offers.take re-derives everything from it and
+--- refuses anything that is not starter content.
+lib.callback.register('lifesim:offer:take', function(source, data)
+    if not RateLimit.check(source, 'offerTake', 6, 10000) then
+        return { ok = false, reason = 'rate_limited' }
+    end
+
+    local payload = Validate.table(data)
+    if not payload then return { ok = false, reason = 'bad_payload' } end
+
+    local offerId = Validate.string(payload.offerId, 64)
+    if not offerId then return { ok = false, reason = 'bad_payload' } end
+
+    local ok, reason = LifeSim.Offers.take(source, offerId)
+
+    return { ok = ok, reason = reason }
 end)
 
 --- Marks an event read, which is what separates ignoring one from declining it.

@@ -1,6 +1,7 @@
 import { useLifeStore, useOpenEvents } from '../stores/useLifeStore';
 import { useUiStore } from '../stores/useUiStore';
 import { Panel, PanelHeader, EmptyState } from '../components/ui/Panel';
+import { PageHeader } from '../components/ui/PageHeader';
 import { Meter } from '../components/ui/Meter';
 import { StaggerItem } from '../components/ui/Stagger';
 import { ScheduleRow } from '../components/life/ScheduleRow';
@@ -36,7 +37,11 @@ export function Dashboard() {
 
   if (!profile || !clock) return null;
 
-  const firstName = profile.name.split(' ')[0] ?? profile.name;
+  // An adapter that cannot resolve a character name sends an empty one rather
+  // than handing over the account name, so greet the hour instead of greeting
+  // nobody.
+  const firstName = profile.name.trim().split(' ')[0] ?? '';
+  const greetingText = greeting(clock.minuteOfDay);
 
   // The server sends a window spanning yesterday through the lookahead, so this
   // panel has to narrow it to the current world day itself.
@@ -50,17 +55,14 @@ export function Dashboard() {
   const recent = feed.slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="life-heading">
-          {greeting(clock.minuteOfDay)}, {firstName}
-        </h1>
-        <p className="life-meta mt-1">
-          {dayLabel(clock.unix, clock.unix, clock.offsetHours)} ·{' '}
-          {profile.job.label}
-          {profile.job.gradeLabel ? ` · ${profile.job.gradeLabel}` : ''}
-        </p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title={firstName ? `${greetingText}, ${firstName}` : greetingText}
+        subtitle={
+          `${dayLabel(clock.unix, clock.unix, clock.offsetHours)} · ${profile.job.label}` +
+          (profile.job.gradeLabel ? ` · ${profile.job.gradeLabel}` : '')
+        }
+      />
 
       <div className="grid grid-cols-5 gap-5 items-start">
         <Panel className="col-span-3">
@@ -84,7 +86,7 @@ export function Dashboard() {
               hint="Commitments you take on will appear here."
             />
           ) : (
-            <div className="py-2">
+            <div className="life-list py-2">
               {visible.map((occurrence, index) => (
                 <StaggerItem key={occurrence.id} index={index}>
                   <ScheduleRow
@@ -141,7 +143,7 @@ export function Dashboard() {
               hint="What you do on the server gets written down."
             />
           ) : (
-            <div className="py-2">
+            <div className="life-list py-2">
               {recent.map((entry, index) => (
                 <StaggerItem key={entry.id} index={index}>
                   <FeedRow

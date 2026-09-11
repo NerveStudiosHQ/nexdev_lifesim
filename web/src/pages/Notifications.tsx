@@ -1,6 +1,7 @@
 import { useLifeStore, selectUnreadCount } from '../stores/useLifeStore';
 import { useUiStore } from '../stores/useUiStore';
 import { Panel, PanelHeader, EmptyState } from '../components/ui/Panel';
+import { PageHeader } from '../components/ui/PageHeader';
 import { StaggerItem } from '../components/ui/Stagger';
 import { formatTime, dayLabel, label } from '../lib/format';
 import { fetchNui } from '../lib/nui';
@@ -35,11 +36,11 @@ export function Notifications() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="life-heading">Notifications</h1>
-        <p className="life-meta mt-1">Things that happened while you were busy.</p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Notifications"
+        subtitle="Things that happened while you were busy."
+      />
 
       <Panel>
         <PanelHeader
@@ -57,7 +58,7 @@ export function Notifications() {
         {notifications.length === 0 ? (
           <EmptyState title="Nothing new." />
         ) : (
-          <div className="py-2">
+          <div className="life-list py-2">
             {notifications.map((entry, index) => {
               const day = dayLabel(entry.createdAt, clock.unix, clock.offsetHours);
 
@@ -66,12 +67,18 @@ export function Notifications() {
                   <button
                     type="button"
                     onClick={() => open(entry)}
+                    // Unread carries a raised band as well as the dot and the
+                    // weight. Three cues sounds like a lot for one bit of state,
+                    // but the band is the only one that survives a glance at the
+                    // whole list rather than a read of one row.
                     className={`w-full text-left life-row-interactive ${
-                      entry.read ? 'opacity-55' : ''
+                      entry.read ? 'opacity-55' : 'life-row-marked'
                     }`}
                   >
+                    {/* On the title's line box, not the row's centre - see
+                        ScheduleRow for why. */}
                     <span
-                      className={`w-2 h-2 shrink-0 rounded-full ${
+                      className={`w-2 h-2 shrink-0 self-start mt-2 rounded-full ${
                         entry.read ? 'bg-life-border' : 'bg-life-primary'
                       }`}
                     />

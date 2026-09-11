@@ -52,6 +52,7 @@ server_scripts {
     'server/core/events.lua',
     'server/core/objectives.lua',
     'server/core/context.lua',
+    'server/core/offers.lua',
     'server/core/selector.lua',
     'server/core/engine.lua',
     'server/core/session.lua',

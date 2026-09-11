@@ -5,6 +5,7 @@ import type {
   LifeEvent,
   LifeState,
   NotificationEntry,
+  Offer,
   ClockState,
   ProfileState,
   RelationshipEntry,
@@ -24,6 +25,7 @@ interface LifeStore {
   feed: FeedEntry[];
   notifications: NotificationEntry[];
   relationships: RelationshipEntry[];
+  offers: Offer[];
 
   setFullState: (state: LifeState) => void;
   setProfile: (profile: ProfileState) => void;
@@ -36,6 +38,7 @@ interface LifeStore {
   markNotificationRead: (id: number) => void;
   markAllNotificationsRead: () => void;
   setRelationships: (entries: RelationshipEntry[]) => void;
+  setOffers: (entries: Offer[]) => void;
   /** Advances the clock locally between server pushes. */
   tickClock: () => void;
 }
@@ -49,6 +52,7 @@ export const useLifeStore = create<LifeStore>((set) => ({
   feed: [],
   notifications: [],
   relationships: [],
+  offers: [],
 
   setFullState: (state) =>
     set({
@@ -60,6 +64,7 @@ export const useLifeStore = create<LifeStore>((set) => ({
       feed: state.feed ?? [],
       notifications: state.notifications ?? [],
       relationships: state.relationships ?? [],
+      offers: state.offers ?? [],
     }),
 
   setProfile: (profile) => set({ profile }),
@@ -88,6 +93,7 @@ export const useLifeStore = create<LifeStore>((set) => ({
     })),
 
   setRelationships: (relationships) => set({ relationships }),
+  setOffers: (offers) => set({ offers }),
 
   tickClock: () =>
     set((current) => {

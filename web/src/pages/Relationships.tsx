@@ -1,5 +1,6 @@
 import { useLifeStore } from '../stores/useLifeStore';
 import { Panel, PanelHeader, EmptyState } from '../components/ui/Panel';
+import { PageHeader } from '../components/ui/PageHeader';
 import { Meter } from '../components/ui/Meter';
 import { StaggerItem } from '../components/ui/Stagger';
 import { dayLabel } from '../lib/format';
@@ -24,13 +25,11 @@ export function Relationships() {
   if (!clock) return null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="life-heading">Relationships</h1>
-        <p className="life-meta mt-1">
-          Who you know, and what your history with them adds up to.
-        </p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Relationships"
+        subtitle="Who you know, and what your history with them adds up to."
+      />
 
       {relationships.length === 0 ? (
         <Panel>

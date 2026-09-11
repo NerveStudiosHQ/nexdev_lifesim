@@ -69,6 +69,22 @@ function Push.schedule(characterId)
     )
 end
 
+--- The Available board. What is takeable depends on what is already open, so
+--- this rides along with every event push rather than being requested.
+---@param characterId string
+function Push.offers(characterId)
+    local source = sourceOf(characterId)
+    if not source or not uiOpen[source] then return end
+    if not LifeSim.Offers then return end
+
+    TriggerClientEvent(
+        'lifesim:client:push',
+        source,
+        LifeSim.NuiOut.OFFERS_UPDATE,
+        LifeSim.Offers.list(characterId)
+    )
+end
+
 ---@param characterId string
 function Push.events(characterId)
     local source = sourceOf(characterId)
@@ -81,6 +97,9 @@ function Push.events(characterId)
             LifeSim.NuiOut.EVENTS_UPDATE,
             LifeSim.Events.list(characterId)
         )
+
+        -- Taking a job, or finishing one, changes what the board will accept.
+        Push.offers(characterId)
     end
 end
 

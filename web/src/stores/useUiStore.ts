@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 
-export type View = 'dashboard' | 'schedule' | 'feed' | 'relationships' | 'notifications';
+export type View =
+  | 'dashboard'
+  | 'available'
+  | 'schedule'
+  | 'feed'
+  | 'relationships'
+  | 'notifications';
 
 /**
  * Interface-only state. A router would add a bundle and history semantics that
@@ -21,6 +27,7 @@ interface UiStore {
 
 const VIEWS: View[] = [
   'dashboard',
+  'available',
   'schedule',
   'feed',
   'relationships',

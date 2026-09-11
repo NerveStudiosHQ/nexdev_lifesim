@@ -42,6 +42,12 @@ NUI.on(LifeSim.NuiIn.EVENT_RESOLVE, function(data)
     })
 end)
 
+NUI.on(LifeSim.NuiIn.OFFER_TAKE, function(data)
+    if type(data) ~= 'table' then return { ok = false, reason = 'bad_payload' } end
+
+    return lib.callback.await('lifesim:offer:take', false, { offerId = data.offerId })
+end)
+
 NUI.on(LifeSim.NuiIn.FEED_LOAD_MORE, function(data)
     if type(data) ~= 'table' then return { entries = {} } end
 

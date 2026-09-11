@@ -1,5 +1,6 @@
 import { useLifeStore } from '../stores/useLifeStore';
 import { Panel, PanelHeader, EmptyState } from '../components/ui/Panel';
+import { PageHeader } from '../components/ui/PageHeader';
 import { StaggerItem } from '../components/ui/Stagger';
 import { ScheduleRow } from '../components/life/ScheduleRow';
 import { dayLabel } from '../lib/format';
@@ -30,13 +31,11 @@ export function Schedule() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="life-heading">Schedule</h1>
-        <p className="life-meta mt-1">
-          Nothing here forces you. Missing something has its own consequences.
-        </p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Schedule"
+        subtitle="Nothing here forces you. Missing something has its own consequences."
+      />
 
       {groups.size === 0 ? (
         <Panel>
@@ -51,7 +50,7 @@ export function Schedule() {
           <Panel key={key}>
             <PanelHeader label={key} count={occurrences.length} />
 
-            <div className="py-2">
+            <div className="life-list py-2">
               {occurrences.map((occurrence, index) => (
                 <StaggerItem key={occurrence.id} index={index}>
                   <ScheduleRow

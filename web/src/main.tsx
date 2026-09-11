@@ -8,12 +8,14 @@ import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { isBrowser } from './lib/nui';
 
-// In game the page is transparent over the world. In a browser tab that means
-// judging a dark interface against white, so the preview gets a backdrop.
-// Stripped from the shipped bundle.
+// In game the page is transparent over the lit world. A browser tab has no
+// world behind it, so the preview paints a stand-in. It stays mid-tone rather
+// than black: the interface is dark, and against black its surfaces, hairlines
+// and shadows all disappear, which is exactly what this preview exists to
+// judge. Stripped from the shipped bundle.
 if (import.meta.env.DEV && isBrowser) {
   document.body.style.background =
-    'radial-gradient(circle at 50% 30%, #1a1a1a 0%, #050505 70%)';
+    'linear-gradient(180deg, #7d97ac 0%, #9aa9ac 45%, #6e6a5e 63%, #4a4740 100%)';
 }
 
 const container = document.getElementById('root');

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 
 import { AppShell } from './layouts/AppShell';
 import { Dashboard } from './pages/Dashboard';
+import { Available } from './pages/Available';
 import { Schedule } from './pages/Schedule';
 import { Feed } from './pages/Feed';
 import { Relationships } from './pages/Relationships';
@@ -21,6 +22,7 @@ import type {
   LifeEvent,
   LifeState,
   NotificationEntry,
+  Offer,
   ProfileState,
   RelationshipEntry,
   ScheduleOccurrence,
@@ -28,6 +30,7 @@ import type {
 
 const PAGES = {
   dashboard: Dashboard,
+  available: Available,
   schedule: Schedule,
   feed: Feed,
   relationships: Relationships,
@@ -78,6 +81,7 @@ export function App() {
     NuiOut.RELATIONS_UPDATE,
     useLifeStore.getState().setRelationships,
   );
+  useNuiEvent<Offer[]>(NuiOut.OFFERS_UPDATE, useLifeStore.getState().setOffers);
 
   // Reading an event is what separates ignoring it from declining it, so the
   // server is told the moment it is opened.

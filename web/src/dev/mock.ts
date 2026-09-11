@@ -18,6 +18,7 @@ import type {
   LifeEvent,
   LifeState,
   NotificationEntry,
+  Offer,
   RelationshipEntry,
   ScheduleOccurrence,
 } from '../types/state';
@@ -324,6 +325,81 @@ const relationships: RelationshipEntry[] = [
   },
 ];
 
+const offers: Offer[] = [
+  {
+    id: 'starter_courier_run',
+    category: 'WORK',
+    title: 'Courier run',
+    body: 'An envelope needs to reach the bank on Legion Square before the end of the day. Nothing complicated attached to it, and nobody is watching the clock that closely.',
+    label: 'Take the run',
+    hint: 'Reach the Legion Square bank within two hours',
+    location: 'Legion Square',
+    anchorId: 'legion_bank',
+    reward: 320,
+    withinSeconds: 2 * HOUR,
+    available: true,
+    reason: null,
+  },
+  {
+    id: 'starter_hand_at_the_diner',
+    category: 'WORK',
+    title: 'Short hands at the diner',
+    body: 'The diner on Vespucci is a body short for the rush and is not fussy about who covers it. Cash at the end of it, and it is honest work.',
+    label: 'Cover the shift',
+    hint: 'Get to the Vespucci diner within an hour',
+    location: 'Vespucci Diner',
+    anchorId: 'vespucci_diner',
+    reward: 180,
+    withinSeconds: HOUR,
+    available: true,
+    reason: null,
+  },
+  {
+    id: 'starter_errand_run',
+    category: 'PERSONAL',
+    title: 'The errand you keep putting off',
+    body: 'There is something waiting to be collected downtown that you have walked past twice already. Ten minutes, and it stops nagging at you.',
+    label: 'Go and do it',
+    hint: 'Legion Square, no particular rush',
+    location: 'Legion Square',
+    anchorId: 'legion_square',
+    reward: 0,
+    withinSeconds: 3 * HOUR,
+    available: true,
+    reason: null,
+  },
+  {
+    id: 'starter_clear_your_head',
+    category: 'PERSONAL',
+    title: 'Get some air',
+    body: 'Nothing is on fire. Walk out to the pier, stand there a while, and let the day settle before the next one starts.',
+    label: 'Head to the pier',
+    hint: 'Del Perro Pier, whenever you get there',
+    location: 'Del Perro Pier',
+    anchorId: 'del_perro_pier',
+    reward: 0,
+    withinSeconds: 4 * HOUR,
+    available: false,
+    // One per category at a time, and the errand above already holds PERSONAL.
+    // Carried in the fixture so the blocked state has something to render.
+    reason: 'category_busy',
+  },
+  {
+    id: 'starter_introduce_yourself',
+    category: 'SOCIAL',
+    title: 'Say hello to your neighbour',
+    body: 'You have been living down the road from someone for a while now without ever actually speaking to them. Five minutes would fix that.',
+    label: 'Go and say hello',
+    hint: 'Mirror Park, within three hours',
+    location: 'Mirror Park',
+    anchorId: 'mirror_park',
+    reward: 0,
+    withinSeconds: 3 * HOUR,
+    available: true,
+    reason: null,
+  },
+];
+
 const state: LifeState = {
   profile: {
     characterId: 'DEV00001',
@@ -356,6 +432,7 @@ const state: LifeState = {
   feed,
   notifications,
   relationships,
+  offers,
 };
 
 const post = (action: string, data: unknown) =>
@@ -431,6 +508,39 @@ export async function devFetch<T>(action: string, data?: unknown): Promise<T> {
       state.feed.unshift(entry);
 
       post(NuiOut.EVENTS_UPDATE, state.events);
+      post(NuiOut.FEED_PREPEND, [entry]);
+
+      return { ok: true } as T;
+    }
+
+    case NuiIn.OFFER_TAKE: {
+      const offerId = payload.offerId as string;
+      const offer = state.offers.find((entry) => entry.id === offerId);
+
+      if (!offer) return { ok: false, reason: 'unknown_offer' } as T;
+      if (!offer.available) return { ok: false, reason: offer.reason } as T;
+
+      // In game the server creates a real event and resolves its first choice.
+      // Here that is faked just far enough to see the board react: the offer
+      // goes unavailable, everything in its category follows, and the accepted
+      // job turns up in the feed.
+      const entry: FeedEntry = {
+        id: 800 + state.feed.length,
+        kind: offer.category,
+        title: `Took on: ${offer.title}`,
+        body: offer.location,
+        occurredAt: Math.floor(Date.now() / 1000),
+      };
+
+      state.feed.unshift(entry);
+
+      state.offers = state.offers.map((other) =>
+        other.category === offer.category
+          ? { ...other, available: false, reason: 'category_busy' }
+          : other,
+      );
+
+      post(NuiOut.OFFERS_UPDATE, state.offers);
       post(NuiOut.FEED_PREPEND, [entry]);
 
       return { ok: true } as T;
