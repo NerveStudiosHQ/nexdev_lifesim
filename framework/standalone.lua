@@ -24,6 +24,9 @@ local function normalize(source)
         source = source,
         identifier = license,
         characterId = license,
+        -- The FiveM display name, and deliberately so: standalone has no
+        -- character system, so there is no character name to read. Every other
+        -- adapter resolves a real one and must never fall back to this.
         name = GetPlayerName(source) or 'Unknown',
         job = LifeSim.AdapterUtil.emptyJob(),
     }

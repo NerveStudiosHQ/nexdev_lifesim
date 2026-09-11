@@ -10,6 +10,47 @@ local ACCOUNTS = {
     bank = 'bank',
 }
 
+--- The character's name, never the account's.
+---
+--- Deliberately never reads xPlayer.name: in es_extended that field carries the
+--- FiveM display name, so using it puts a Steam handle everywhere the interface
+--- promises a person. The character's own name lives in the firstName and
+--- lastName variables.
+---
+--- getName() returns those on ESX Legacy once a character has loaded, but on
+--- some builds it falls straight through to the account name, so its answer is
+--- only accepted when it differs from what GetPlayerName reports.
+---@param xPlayer table
+---@return string
+local function characterName(xPlayer)
+    local variables = xPlayer.variables or {}
+
+    local first = variables.firstName
+    local last = variables.lastName
+
+    if xPlayer.get then
+        first = first or xPlayer.get('firstName')
+        last = last or xPlayer.get('lastName')
+    end
+
+    local full = LifeSim.Utils.trim(('%s %s'):format(first or '', last or ''))
+    if full ~= '' then return full end
+
+    if xPlayer.getName then
+        local name = LifeSim.Utils.trim(xPlayer.getName() or '')
+
+        if name ~= '' and name ~= GetPlayerName(xPlayer.source) then
+            return name
+        end
+    end
+
+    -- Empty rather than a placeholder on purpose. callbacks.lua only overwrites
+    -- the stored profile name when this is non empty, so a character who was
+    -- named correctly once keeps that name instead of having it clobbered by a
+    -- version of ESX that will not report one.
+    return ''
+end
+
 ---@param xPlayer table
 ---@return LifeSimPlayer
 local function normalize(xPlayer)
@@ -21,7 +62,7 @@ local function normalize(xPlayer)
         -- ESX has no separate character id. Multicharacter plugins namespace the
         -- identifier per slot, so the identifier is the character.
         characterId = xPlayer.identifier,
-        name = xPlayer.getName and xPlayer.getName() or (xPlayer.name or 'Unknown'),
+        name = characterName(xPlayer),
         job = {
             name = job.name or 'unemployed',
             label = job.label or 'Unemployed',
